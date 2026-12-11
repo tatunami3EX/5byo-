@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>5ビョーパニック！ - MADE IN SHACHO</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Arcade Header -->
+    <header id="hud-bar">
+      <div class="hud-left">
+        <span class="badge-title">5ビョーパニック</span>
+        <span id="hud-speed" class="hud-chip">x1.0</span>
+        <span id="hud-level" class="hud-chip chip-lv">Lv.1</span>
+      </div>
+      <div class="hud-center">
+        <div id="hud-lives" aria-label="残りライフ"></div>
+        <span id="hud-practice-tag" class="hud-chip chip-practice hidden">れんしゅう中</span>
+      </div>
+      <div class="hud-right">
+        <button id="btn-practice-abort" class="chip-btn hidden" type="button">◀ リスト</button>
+        <div id="hud-score-wrap" class="hud-score-wrap">
+          <span class="score-label">SCORE</span>
+          <span id="hud-score" class="score-value">0</span>
+        </div>
+        <button id="btn-mute" class="icon-btn" type="button" title="サウンド ON/OFF">🔊</button>
+      </div>
+    </header>
+
+    <!-- Main Game Stage -->
+    <main id="stage-wrapper">
+      <canvas id="game-canvas" width="800" height="600"></canvas>
+
+      <!-- Bomb Fuse Timer Bar (visible during gameplay) -->
+      <div id="timer-bar-wrap" class="hidden">
+        <div class="bomb-icon">💣</div>
+        <div class="fuse-track">
+          <div id="fuse-fill"></div>
+        </div>
+        <div id="timer-sec" class="timer-sec">5.0</div>
+      </div>
+
+      <!-- Prompt Banner ("ぬけ！" etc.) -->
+      <div id="prompt-overlay" class="overlay hidden">
+        <div class="prompt-box">
+          <div id="prompt-control" class="prompt-control">👆 クリック / スペース</div>
+          <div id="prompt-text" class="prompt-text">ぬけ！</div>
+        </div>
+      </div>
+
+      <!-- Transition Shutter / Stage Info -->
+      <div id="transition-overlay" class="overlay hidden">
+        <div class="shutter shutter-top"></div>
+        <div class="shutter shutter-bottom"></div>
+        <div class="transition-card">
+          <div id="transition-round" class="tr-round">STAGE 1</div>
+          <div id="transition-lives" class="tr-lives"></div>
+          <div id="transition-sub" class="tr-sub">つぎのゲーム！</div>
+        </div>
+      </div>
+
+      <!-- Speed Up / Boss Warning / Result Flash -->
+      <div id="banner-overlay" class="overlay hidden">
+        <div id="banner-card" class="banner-card">
+          <div id="banner-main" class="banner-main">SPEED UP!</div>
+          <div id="banner-sub" class="banner-sub">テンポが速くなるぞ！</div>
+        </div>
+      </div>
+
+      <!-- Title Screen -->
+      <div id="title-overlay" class="overlay">
+        <div class="title-card">
+          <div class="title-eyebrow">シャチョーの突貫ゲーム量産プロジェクト</div>
+          <h1 class="game-logo">
+            <span class="logo-5">5</span>ビョー<span class="logo-panic">パニック！</span>
+          </h1>
+          <p class="title-desc">
+            全20種のムチャぶりミニゲームを<strong>約5秒</strong>でクリアしろ！<br />
+            6ゲームごとにスピードアップ（最大4倍）！12ゲームごとにボス戦！
+          </p>
+          <div class="title-controls">
+            <span>🖱️ マウス / タップ</span>
+            <span>⌨️ 矢印キー / スペース</span>
+          </div>
+          <div class="btn-row">
+            <button id="btn-start" class="btn-primary" type="button">マラソン！</button>
+            <button id="btn-practice" class="btn-secondary" type="button">れんしゅう</button>
+          </div>
+          <div class="title-best">
+            ハイスコア: <span id="title-highscore">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Practice Menu Overlay -->
+      <div id="practice-overlay" class="overlay hidden">
+        <div class="practice-panel">
+          <div class="practice-header">
+            <div class="practice-title">🎯 れんしゅうモード（全21種）</div>
+            <button id="btn-practice-back" class="btn-small" type="button">✕ もどる</button>
+          </div>
+          <div class="practice-settings">
+            <div class="setting-group">
+              <span class="setting-label">レベル:</span>
+              <button class="pill-btn active" data-lv="1" type="button">Lv.1</button>
+              <button class="pill-btn" data-lv="2" type="button">Lv.2</button>
+              <button class="pill-btn" data-lv="3" type="button">Lv.3</button>
+              <button class="pill-btn" data-lv="4" type="button">Lv.4</button>
+            </div>
+            <div class="setting-group">
+              <span class="setting-label">スピード:</span>
+              <button class="pill-btn active" data-spd="1" type="button">x1.0</button>
+              <button class="pill-btn" data-spd="1.5" type="button">x1.5</button>
+              <button class="pill-btn" data-spd="2" type="button">x2.0</button>
+              <button class="pill-btn" data-spd="3" type="button">x3.0</button>
+              <button class="pill-btn" data-spd="4" type="button">x4.0</button>
+            </div>
+          </div>
+          <div id="practice-grid" class="practice-grid"></div>
+        </div>
+      </div>
+
+      <!-- Practice Result Overlay -->
+      <div id="practice-result-overlay" class="overlay hidden">
+        <div class="practice-res-card">
+          <div id="pr-badge" class="pr-badge">CLEAR!!</div>
+          <div id="pr-game-name" class="pr-game-name">ぬけ！</div>
+          <div id="pr-sub" class="pr-sub">スポーン！</div>
+          <div class="btn-row">
+            <button id="btn-practice-retry" class="btn-primary" type="button">もう1回！</button>
+            <button id="btn-practice-list" class="btn-secondary" type="button">リストへ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Screen -->
+      <div id="gameover-overlay" class="overlay hidden">
+        <div class="gameover-card">
+          <div class="go-tag">GAME OVER</div>
+          <h2 id="go-comment" class="go-comment">シャチョー「クビじゃ！！」</h2>
+          <div class="go-stats">
+            <div class="go-stat">
+              <span class="go-stat-label">クリア数</span>
+              <span id="go-score" class="go-stat-val">0</span>
+            </div>
+            <div class="go-stat">
+              <span class="go-stat-label">最高スピード</span>
+              <span id="go-maxspeed" class="go-stat-val">x1.0</span>
+            </div>
+            <div class="go-stat">
+              <span class="go-stat-label">ハイスコア</span>
+              <span id="go-highscore" class="go-stat-val">0</span>
+            </div>
+          </div>
+          <div id="go-newrecord" class="new-record hidden">🎉 NEW RECORD!</div>
+          <div class="btn-row">
+            <button id="btn-retry" class="btn-primary" type="button">もういっかい！</button>
+            <button id="btn-go-title" class="btn-secondary" type="button">タイトルへ</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer id="footer-bar">
+      <span id="footer-status">操作：マウス / タッチ / キーボード（スペース・矢印キー）対応</span>
+    </footer>
+  </div>
+
+  <!-- Core Scripts (Classic scripts for file:// and http:// compatibility) -->
+  <script src="src/audio.js"></script>
+  <script src="src/input.js"></script>
+  <script src="src/draw.js"></script>
+  <script src="src/games/microgames_action.js"></script>
+  <script src="src/games/microgames_brain.js"></script>
+  <script src="src/games/microgames_more.js"></script>
+  <script src="src/games/boss_shacho.js"></script>
+  <script src="src/engine.js"></script>
+</body>
+</html>
